@@ -3,7 +3,7 @@ import markdown
 
 from app.email import get_beach_buzz
 from .api import call_anthropic_api, stream_anthropic_api
-from .http_client import fetch_all
+from .event_sources import fetch_tahoe_com_events, fetch_visitlaketahoe_events
 from .prompts import get_standard_system_prompt
 from .cache import cached
 import asyncio
@@ -41,21 +41,20 @@ Format your response with markdown. Use some emojis for highlighted events.
 
 
 def get_sources():
-    from datetime import datetime, timedelta
-
-    # Get today's date and 10 days from now
-    today = datetime.now().strftime("%Y-%m-%d")
-    ten_days_later = (datetime.now() + timedelta(days=10)).strftime("%Y-%m-%d")
-
     return [
         {
-            "url": "https://visitlaketahoe.com/events/?event-duration=next-7-days&page-num=1&event-category=167+160+168",
-            "intro": "Here are the upcoming events from Visit Lake Tahoe. Many of these events could be in North Lake Tahoe or other areas - ONLY extract events specifically in South Lake Tahoe, Meyers, or Stateline:",
+            "name": "Visit Lake Tahoe",
+            "fetch": fetch_visitlaketahoe_events,
+            "intro": "Here are upcoming events from the Visit Lake Tahoe calendar, "
+            + "already filtered to the South Shore. Double-check locations and ONLY "
+            + "keep events in South Lake Tahoe, Meyers, Stateline, or Zephyr Cove:",
         },
         {
-            "url": f"https://tahoe.com/content-embed/get-content?s=all&type=event&cb=1743481352&start={today}&end={ten_days_later}",
-            "intro": "Here are the events from Tahoe Daily Tribune calendar. "
-            + "ONLY extract events that are specifically in South Lake Tahoe, Meyers, or Stateline - discard any events in other locations.",
+            "name": "Tahoe Daily Tribune",
+            "fetch": fetch_tahoe_com_events,
+            "intro": "Here are events from the Tahoe Daily Tribune calendar, "
+            + "already filtered to the South Shore. Double-check locations and ONLY "
+            + "keep events in South Lake Tahoe, Meyers, Stateline, or Zephyr Cove:",
         },
     ]
 
@@ -91,7 +90,7 @@ def preprocess_events_data(intros, results):
         # Create an actual coroutine for each source and add it to awaitables
         # This is key - we're creating a coroutine object, not calling the API yet
         coroutine = call_anthropic_api(
-            model="claude-3-5-haiku-20241022",
+            model="claude-haiku-4-5",
             messages=messages,
             system=EVENTS_PREPROCESSING_SYSTEM,
             max_tokens=4000,
@@ -105,16 +104,22 @@ def preprocess_events_data(intros, results):
 @cached(1800)  # Cache for 30 minutes
 async def get_events() -> str:
     """Get full events content as a string."""
-    # Get the dynamic sources
+    # Fetch and parse each source into a compact text list of events.
+    # A failed source is skipped rather than taking down the whole page.
     sources = get_sources()
-
-    # First, extract a raw list of events using a smaller model
-    results = await fetch_all([source["url"] for source in sources])
+    results = await asyncio.gather(
+        *(source["fetch"]() for source in sources), return_exceptions=True
+    )
+    intros, texts = [], []
+    for source, result in zip(sources, results):
+        if isinstance(result, BaseException) or not result:
+            print(f"Events source {source['name']} unavailable: {result!r}")
+            continue
+        intros.append(source["intro"])
+        texts.append(result)
 
     # Get awaitables for preprocessing each source
-    preprocessing_awaitables = preprocess_events_data(
-        [source["intro"] for source in sources], results
-    )
+    preprocessing_awaitables = preprocess_events_data(intros, texts)
 
     # Await all preprocessing tasks
     preprocessing_responses = await asyncio.gather(*preprocessing_awaitables)
@@ -142,10 +147,10 @@ async def get_events() -> str:
 
     # Use the non-streaming API to get the full response at once
     response = await call_anthropic_api(
-        model="claude-3-7-sonnet-latest",
+        model="claude-sonnet-4-6",
         messages=messages,
         system=get_standard_system_prompt(),
-        max_tokens=1024,
+        max_tokens=2048,
         temperature=0.0,
     )
 

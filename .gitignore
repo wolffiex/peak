@@ -14,3 +14,6 @@ dist/
 
 *secret*
 *token*
+
+# Saved source samples for parser development
+samples/
