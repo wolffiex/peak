@@ -446,7 +446,7 @@ async def get_planet_summary():
     ]
 
     response = await call_anthropic_api(
-        model="claude-3-7-sonnet-latest",
+        model="claude-sonnet-4-6",
         system=get_standard_system_prompt(),
         messages=messages,
         max_tokens=800,

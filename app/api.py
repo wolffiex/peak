@@ -1,11 +1,14 @@
 from anthropic import AsyncAnthropic, APIError, RateLimitError
 import asyncio
+import logging
 from tenacity import (
     retry,
     stop_after_attempt,
     wait_exponential,
     retry_if_exception_type,
 )
+
+logger = logging.getLogger(__name__)
 
 # Semaphore to limit concurrent API calls
 anthropic_semaphore = asyncio.Semaphore(3)
@@ -51,9 +54,24 @@ async def call_anthropic_api(
         if system:
             params["system"] = system
 
-        # Use await with the async client
-        response = await client.messages.create(**params)
-        return response
+        # Log request details
+        msg_preview = str(messages)[:200] if messages else "None"
+        system_len = len(system) if system else 0
+        logger.info(
+            f"Anthropic API request: model={model}, max_tokens={max_tokens}, "
+            f"system_len={system_len}, messages_preview={msg_preview}"
+        )
+
+        try:
+            response = await client.messages.create(**params)
+            logger.info(f"Anthropic API success: model={model}")
+            return response
+        except Exception as e:
+            logger.error(
+                f"Anthropic API error: {type(e).__name__}: {e}, "
+                f"model={model}, max_tokens={max_tokens}, system_len={system_len}"
+            )
+            raise
 
 
 @retry(
