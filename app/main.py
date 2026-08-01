@@ -12,18 +12,21 @@ from app import weather
 from app import traffic
 from app import events
 from app import planets
+from app import today
 
 # Create a FastAPI app and set up routes
 BASE_PATH = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_PATH / "templates"))
 app = FastAPI()
 app.mount("/dist", StaticFiles(directory="dist"), name="dist")
+app.mount("/static", StaticFiles(directory=str(BASE_PATH / "static")), name="static")
 
 ha.install_routes(app, templates)
 weather.install_routes(app, templates)
 traffic.install_routes(app, templates)
 events.install_routes(app, templates)
 planets.install_routes(app, templates)
+today.install_routes(app, templates)
 
 
 @app.get("/", response_class=HTMLResponse)

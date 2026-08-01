@@ -1,5 +1,4 @@
 from skyfield.almanac import find_discrete, risings_and_settings, meridian_transits
-from skyfield.framelib import ecliptic_frame
 from datetime import datetime, timedelta, timezone
 from .weather import get_meyers_weather_forecast
 from .utils import (
@@ -11,6 +10,8 @@ from .utils import (
     PLANETS as planets,
     MOON,
     format_local_time,
+    get_moon_phase,
+    get_moon_phase_name,
     get_sunrise_sunset,
 )
 from .api import call_anthropic_api
@@ -128,27 +129,6 @@ def get_planet_events(planet_obj, ephemeris, location, observer, time_start, tim
     }
 
 
-# Helper function to get moon phase name
-def get_moon_phase_name(phase):
-    """Convert a phase value (0-1) to a descriptive name"""
-    if phase < 0.025 or phase >= 0.975:
-        return "New Moon"
-    elif phase < 0.25:
-        return "Waxing Crescent"
-    elif phase < 0.275:
-        return "First Quarter"
-    elif phase < 0.475:
-        return "Waxing Gibbous"
-    elif phase < 0.525:
-        return "Full Moon"
-    elif phase < 0.725:
-        return "Waning Gibbous"
-    elif phase < 0.775:
-        return "Last Quarter"
-    else:
-        return "Waning Crescent"
-
-
 # Function to get moon data
 def get_moon_data():
     # Extend the time range to get more events
@@ -221,29 +201,8 @@ def get_moon_data():
     current_altitude = alt.degrees
 
     # Calculate moon phase
-    # Get positions of sun and moon as seen from Earth
-    e = observer.at(current_time)
-    s = e.observe(eph["sun"]).apparent()
-    m = e.observe(MOON).apparent()
-
-    # Calculate sun-earth-moon angle in ecliptic coordinates
-    _, slon, _ = s.frame_latlon(ecliptic_frame)
-    _, mlon, _ = m.frame_latlon(ecliptic_frame)
-
-    # Calculate phase angle (0=new, 180=full)
-    phase_angle = (mlon.degrees - slon.degrees) % 360
-
-    # Convert to phase value (0.0 to 1.0)
-    phase = phase_angle / 360.0
-
-    # Get phase name
+    phase, illumination = get_moon_phase(current_time)
     phase_name = get_moon_phase_name(phase)
-
-    # Calculate illumination percentage using cosine formula
-    # illumination = (1 - cos(phase_angle)) / 2
-    import math
-    phase_angle_rad = math.radians(phase_angle)
-    illumination = (1 - math.cos(phase_angle_rad)) / 2 * 100
 
     # Calculate altitude at sunset and 1 hour after
     current_local = datetime.now().astimezone(local_timezone)

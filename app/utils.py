@@ -2,6 +2,7 @@
 Common utilities and constants used throughout the application.
 """
 
+import math
 import pytz
 import time
 import json
@@ -10,6 +11,7 @@ from psycopg2 import sql
 import functools
 from skyfield.api import load, Topos
 from skyfield.almanac import find_discrete
+from skyfield.framelib import ecliptic_frame
 from datetime import datetime, timedelta, timezone
 
 # Location constants (South Lake Tahoe)
@@ -104,6 +106,25 @@ def localize_time(time_obj):
         return pytz.utc.localize(time_obj).astimezone(LOCAL_TIMEZONE)
 
 
+def local_day_range(date_local):
+    """
+    Express a local calendar day as a skyfield time range.
+
+    Args:
+        date_local: A date (or datetime) in the local timezone
+
+    Returns:
+        A tuple (t0, t1) of skyfield Times spanning local midnight to
+        the following local midnight
+    """
+    day_start = LOCAL_TIMEZONE.localize(
+        datetime(date_local.year, date_local.month, date_local.day)
+    )
+    return TS.from_datetime(day_start), TS.from_datetime(
+        day_start + timedelta(days=1)
+    )
+
+
 def get_sunrise_sunset(date_local):
     """
     Calculate sunrise and sunset times for a given date.
@@ -114,17 +135,7 @@ def get_sunrise_sunset(date_local):
     Returns:
         A tuple (sunrise_time, sunset_time) with datetime objects in UTC timezone
     """
-    # Create time range for the given date (midnight to midnight local time)
-    date_start = LOCAL_TIMEZONE.localize(
-        datetime(date_local.year, date_local.month, date_local.day, 0, 0, 0)
-    )
-    date_end = LOCAL_TIMEZONE.localize(
-        datetime(date_local.year, date_local.month, date_local.day, 23, 59, 59)
-    )
-
-    # Convert to skyfield time objects
-    t0 = TS.from_datetime(date_start)
-    t1 = TS.from_datetime(date_end)
+    t0, t1 = local_day_range(date_local)
 
     def sunrise_sunset(t):
         """Return 1 for sunrise, 0 for sunset"""
@@ -148,6 +159,45 @@ def get_sunrise_sunset(date_local):
             sunset_time = time.utc_datetime()
 
     return sunrise_time, sunset_time
+
+
+def get_moon_phase(t):
+    """
+    Calculate the moon phase at a given time.
+
+    Args:
+        t: A skyfield Time
+
+    Returns:
+        A tuple (phase, illumination) where phase runs 0.0 (new) through
+        0.5 (full) back to 1.0, and illumination is a percentage (0-100)
+    """
+    e = OBSERVER.at(t)
+    _, sun_lon, _ = e.observe(SUN).apparent().frame_latlon(ecliptic_frame)
+    _, moon_lon, _ = e.observe(MOON).apparent().frame_latlon(ecliptic_frame)
+    phase_angle = (moon_lon.degrees - sun_lon.degrees) % 360
+    illumination = (1 - math.cos(math.radians(phase_angle))) / 2 * 100
+    return phase_angle / 360.0, illumination
+
+
+def get_moon_phase_name(phase):
+    """Convert a phase value (0-1) to a descriptive name"""
+    if phase < 0.025 or phase >= 0.975:
+        return "New Moon"
+    elif phase < 0.25:
+        return "Waxing Crescent"
+    elif phase < 0.275:
+        return "First Quarter"
+    elif phase < 0.475:
+        return "Waxing Gibbous"
+    elif phase < 0.525:
+        return "Full Moon"
+    elif phase < 0.725:
+        return "Waning Gibbous"
+    elif phase < 0.775:
+        return "Last Quarter"
+    else:
+        return "Waning Crescent"
 
 
 class PostgresCache:
