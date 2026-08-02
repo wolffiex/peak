@@ -16,7 +16,19 @@ from app import today
 
 # Create a FastAPI app and set up routes
 BASE_PATH = Path(__file__).resolve().parent
+DIST_PATH = BASE_PATH.parent / "dist"
 templates = Jinja2Templates(directory=str(BASE_PATH / "templates"))
+
+
+def asset_version(filename):
+    """Cache-busting stamp for a dist asset, from its mtime."""
+    try:
+        return int((DIST_PATH / filename).stat().st_mtime)
+    except OSError:
+        return 0
+
+
+templates.env.globals["asset_version"] = asset_version
 app = FastAPI()
 app.mount("/dist", StaticFiles(directory="dist"), name="dist")
 app.mount("/static", StaticFiles(directory=str(BASE_PATH / "static")), name="static")
