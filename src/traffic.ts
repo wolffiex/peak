@@ -4,10 +4,6 @@ import Hls from "hls.js/light";
 // and then settle at the last delay for cameras that stay down.
 const RETRY_DELAYS_MS = [3_000, 5_000, 10_000, 20_000, 30_000];
 
-// Video arrives in chunks of about 30 seconds, so a shorter pause is normal
-const FROZEN_AFTER_MS = 45_000;
-const FROZEN_CHECK_MS = 5_000;
-
 const MAX_LOG_LINES = 300;
 const logLines = document.querySelector<HTMLElement>("[data-stream-log]");
 const logSummary = document.querySelector<HTMLElement>(
@@ -35,7 +31,6 @@ type StreamState = "off" | "loading" | "playing" | "down";
 class CameraPlayer {
   private hls: Hls | null = null;
   private retryTimer: number | undefined;
-  private frozenTimer: number | undefined;
   private failures = 0;
   state: StreamState = "off";
   private readonly status: HTMLElement | null;
@@ -75,7 +70,6 @@ class CameraPlayer {
 
     this.showStatus(this.failures ? "Reconnecting…" : "Loading video…");
     this.setState("loading", this.failures ? "reconnecting" : "loading");
-    this.watchForFreeze();
     if (Hls.isSupported()) {
       this.hls = new Hls();
       this.hls.on(Hls.Events.ERROR, (_event, data) => {
@@ -95,28 +89,10 @@ class CameraPlayer {
 
   private disconnect(): void {
     window.clearTimeout(this.retryTimer);
-    window.clearInterval(this.frozenTimer);
     this.hls?.destroy();
     this.hls = null;
     this.video.removeAttribute("src");
     this.video.load(); // shows the still image again
-  }
-
-  // A stream can stop sending video without reporting an error
-  private watchForFreeze(): void {
-    let lastTime = this.video.currentTime;
-    let lastProgress = Date.now();
-    this.frozenTimer = window.setInterval(() => {
-      // Browsers may pause video in background tabs
-      if (document.hidden || this.video.currentTime !== lastTime) {
-        lastTime = this.video.currentTime;
-        lastProgress = Date.now();
-      } else if (Date.now() - lastProgress > FROZEN_AFTER_MS) {
-        this.fail("video froze");
-      } else if (this.video.paused) {
-        this.play();
-      }
-    }, FROZEN_CHECK_MS);
   }
 
   private play(): void {
