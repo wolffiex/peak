@@ -33,9 +33,22 @@
     <body class="h-full bg-gray-50">
         <div class="min-h-full">
             <div class="py-6 px-4 sm:px-6 lg:px-8 main-container">
-                <h1 class="text-3xl font-bold text-gray-900 mb-8 text-center">
+                <h1 class="text-3xl font-bold text-gray-900 mb-4 text-center">
                     Traffic Cameras
                 </h1>
+                <nav class="flex justify-center gap-2 mb-8" aria-label="Direction of travel">
+                    {% for value, label in [("sf", "Tahoe → SF"), ("tahoe", "SF → Tahoe")] %}
+                    <a
+                        href="?to={{ value }}"
+                        {% if to == value %}aria-current="page"{% endif %}
+                        class="px-4 py-2 rounded-lg shadow text-sm font-medium {{ 'bg-gray-900 text-white' if to == value else 'bg-white text-gray-900' }}"
+                    >{{ label }}</a>
+                    {% endfor %}
+                </nav>
+                <details class="bg-white rounded-lg shadow px-4 py-3 mb-8 text-sm text-gray-600">
+                    <summary class="cursor-pointer" data-stream-log-summary>Stream log: script not running</summary>
+                    <div class="mt-2 max-h-64 overflow-y-auto font-mono text-xs" data-stream-log></div>
+                </details>
 
                 <div>
                     {% for section, cameras in sections.items() %}
@@ -47,18 +60,21 @@
                         </div>
                         <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 justify-items-center">
                             {% for camera in cameras %}
-                            <div class="bg-gray-50 rounded-lg overflow-hidden shadow camera-container">
+                            <div class="bg-gray-50 rounded-lg overflow-hidden shadow camera-container w-full">
                                 <div class="p-3 border-b border-gray-200 text-center-important">
                                     <h3 class="text-md font-medium text-gray-900 centered-element">{{ camera.name }}</h3>
                                 </div>
                                 <div class="relative aspect-video overflow-hidden text-center-important">
-                                    <img 
-                                        src="/traffic/img?url={{ camera.url | urlencode }}" 
-                                        alt="{{ camera.name }}" 
+                                    <video
+                                        data-stream-url="{{ camera.stream }}"
+                                        poster="{{ camera.url }}"
+                                        aria-label="{{ camera.name }}"
                                         class="w-full h-full object-cover"
-                                        loading="lazy"
-                                        style="margin: 0 auto !important;"
-                                    />
+                                        muted
+                                        playsinline
+                                        preload="none"
+                                    ></video>
+                                    <p class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-sm py-1" data-stream-status hidden></p>
                                 </div>
                                 <div class="caption-container text-center-important">
                                     <p class="text-sm text-gray-600 centered-element">{{ camera.description }}</p>
@@ -71,5 +87,6 @@
                 </div>
             </div>
         </div>
+        <script src="{{ url_for('dist', path='traffic.js') }}?v={{ asset_version('traffic.js') }}"></script>
     </body>
 </html>

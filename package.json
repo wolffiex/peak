@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "watch": "concurrently \"tailwindcss -i ./src/main.css -o ./dist/main.css --watch\" \"esbuild src/main.ts --bundle --outfile=dist/main.js --watch\"",
-    "build": "tailwindcss -i ./src/main.css -o ./dist/main.css --minify && esbuild src/main.ts --bundle --outfile=dist/main.js --minify",
+    "watch": "concurrently \"tailwindcss -i ./src/main.css -o ./dist/main.css --watch\" \"esbuild src/main.ts src/traffic.ts --bundle --outdir=dist --watch\"",
+    "build": "tailwindcss -i ./src/main.css -o ./dist/main.css --minify && esbuild src/main.ts src/traffic.ts --bundle --outdir=dist --minify",
     "format": "prettier --write \"src/**/*.{ts,js,css,html}\""
   },
   "keywords": [],
@@ -20,5 +20,8 @@
     "prettier": "^3.5.3",
     "tailwindcss": "^3.4.16",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.5"
   }
 }
