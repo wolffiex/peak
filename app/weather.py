@@ -559,11 +559,10 @@ def install_routes(app, templates):
     async def get_weather_html(request: Request):
         """Get weather info as HTML"""
         try:
-            # Get the weather report
-            report = get_report()
-
-            # Get the summary as markdown
-            weather_md = await get_weather_summary(report)
+            # The station has been offline since Sept 2026, so the summary
+            # uses only the NOAA forecast. get_report() will feed it again
+            # once a new receiver is reading the outdoor sensors.
+            weather_md = await get_weather_summary()
 
             # Convert markdown to HTML
             weather_html = markdown.markdown(weather_md, extensions=["extra"])
@@ -803,14 +802,12 @@ def get_report():
 
 
 # Weather context prompts
-WEATHER_PROMPT = f"""
+WEATHER_PROMPT = """
 Give a casual, friendly description of the weather right here in Meyers.
-Start with a conversational mention of the current temperature and conditions - like you're chatting with a neighbor.
-For example: 'It's a chilly 38° here in Meyers right now with clear skies. Yesterday was a warm with highs in the 60s.'
-Blend in the following weather station data naturally without listing statistics.
-Remember that rain rate may actually be snowmelt; this is not a fancy weather station. When in doubt, refer to moisture, not rain.
-{{report}}
-After a summary of the weather yesterday and the current conditions, tell us what to expect today/tomorrow and through the week.
+Start with a conversational mention of today's expected conditions - like you're chatting with a neighbor.
+For example: 'It's shaping up to be a chilly day here in Meyers, with a high around 38° and clear skies.'
+Use only the NOAA forecast above; we have no current readings, so don't describe conditions as measured right now.
+Then tell us what to expect tonight, tomorrow and through the week.
 Be enthusiastic about any exciting weather patterns coming - especially snow!
 During winter and spring, suggest skiing and snowshowing as an outdoor activity when appropriate.
 During summer and fall, suggest hiking and mountain biking.
@@ -826,7 +823,7 @@ async def get_meyers_weather_forecast():
 
 
 @cached(600)  # Cache for 10 minutes
-async def get_weather_summary(report):
+async def get_weather_summary():
     """
     Generate a weather forecast summary that can be cached
     """
@@ -840,7 +837,7 @@ async def get_weather_summary(report):
             "content": "Here's the current weather forecast for Meyers, near South Lake Tahoe:",
         },
         {"role": "user", "content": forecast_data},
-        {"role": "user", "content": WEATHER_PROMPT.format(report=report)},
+        {"role": "user", "content": WEATHER_PROMPT},
     ]
 
     response = await call_anthropic_api(
@@ -860,7 +857,7 @@ async def main():
     report = get_report()
     print(report)
     print()
-    weather_summary = await get_weather_summary(report)
+    weather_summary = await get_weather_summary()
     print(weather_summary)
     print()
 
