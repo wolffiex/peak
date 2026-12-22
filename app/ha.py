@@ -13,6 +13,7 @@ CONTROLS = {
     "Tree lights": "switch.living_switch_2",
     "Candy cane lights": "switch.tahoe_media_extension_switch_1",
     "Snowflake lights": "switch.snowflake",
+    "Icicle lights": "switch.front_porch_icicle_lights",
 }
 
 
