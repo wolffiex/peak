@@ -1,0 +1,82 @@
+{% set danger_colors = {
+    1: "background: #50b848; color: #000",
+    2: "background: #fff200; color: #000",
+    3: "background: #f7941e; color: #000",
+    4: "background: #ed1c24; color: #fff",
+    5: "background: #231f20; color: #fff",
+} %}
+<div class="mb-4 text-sm">
+    {% if avalanche_warning %}
+    <div class="mb-3 p-3 rounded bg-red-700 text-white">
+        <div class="font-bold">Avalanche warning in effect</div>
+        <div>{{ avalanche_warning.text }}</div>
+        <div class="text-xs">
+            Issued {{ avalanche_warning.issued }}. Expires {{ avalanche_warning.expires }}.
+        </div>
+    </div>
+    {% elif avalanche_warning is none %}
+    <div class="mb-3 p-3 rounded bg-red-100 text-red-900">
+        Could not check for avalanche warnings.
+    </div>
+    {% endif %}
+
+    {% if avalanche_forecast %}
+    {% if avalanche_forecast.expired %}
+    <div class="mb-3 p-3 rounded bg-red-100 text-red-900 font-medium">
+        This avalanche forecast has expired.
+    </div>
+    {% endif %}
+    {% if target_iso not in avalanche_forecast.days | map(attribute="date") %}
+    <div class="mb-3 p-3 rounded bg-red-100 text-red-900 font-medium">
+        There is no danger rating for {{ target }}.
+    </div>
+    {% endif %}
+    <table class="w-full table-fixed text-left">
+        <caption class="mb-1 text-left font-medium text-gray-900">
+            Avalanche danger
+        </caption>
+        <thead>
+            <tr>
+                <th class="py-1 font-medium">Elevation</th>
+                {% for day in avalanche_forecast.days %}
+                <th class="p-1 font-medium">{{ day.label }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for band in avalanche_forecast.days[0].bands %}
+            {% set row = loop.index0 %}
+            <tr>
+                <th class="py-1 font-normal">{{ band.band }}</th>
+                {% for day in avalanche_forecast.days %}
+                {% set rating = day.bands[row] %}
+                <td
+                    class="p-1 border border-white text-xs"
+                    style="{{ danger_colors.get(rating.level, 'background: #e5e7eb; color: #000') }}"
+                >
+                    {% if rating.level in danger_colors %}{{ rating.level }} {% endif %}{{ rating.danger }}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="mt-1 text-xs text-gray-500">
+        Issued {{ avalanche_forecast.issued }}. Expires {{ avalanche_forecast.expires }}.
+        {% if avalanche_forecast.issue_date != target_iso %}
+        Its avalanche problems describe {{ avalanche_forecast.days[0].label }}. The
+        next forecast is usually out by 7 AM.
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="mb-3 p-3 rounded bg-red-100 text-red-900 font-medium">
+        The avalanche forecast is unavailable. Check it at the Sierra Avalanche
+        Center before you travel.
+    </div>
+    {% endif %}
+    <a
+        class="underline"
+        href="https://www.sierraavalanchecenter.org/forecasts/avalanche/central-sierra-nevada"
+    >Sierra Avalanche Center forecast</a>
+</div>
+{% include "ski_report.html" %}

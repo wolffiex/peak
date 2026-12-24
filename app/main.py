@@ -13,6 +13,7 @@ from app import traffic
 from app import events
 from app import planets
 from app import today
+from app import ski
 
 # Create a FastAPI app and set up routes
 BASE_PATH = Path(__file__).resolve().parent
@@ -39,6 +40,7 @@ traffic.install_routes(app, templates)
 events.install_routes(app, templates)
 planets.install_routes(app, templates)
 today.install_routes(app, templates)
+ski.install_routes(app, templates)
 
 
 @app.get("/", response_class=HTMLResponse)

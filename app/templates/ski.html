@@ -1,0 +1,99 @@
+<!doctype html>
+<html class="h-full">
+    <head>
+        <title>Ski Conditions</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link href="dist/main.css?v={{ asset_version('main.css') }}" rel="stylesheet" />
+    </head>
+    <body class="h-full bg-gray-50">
+        <div class="min-h-full">
+            <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+                <h1 class="text-3xl font-bold text-gray-900">Ski Conditions</h1>
+                <p class="mt-1 mb-8 text-gray-600">
+                    {{ "Today" if mode == "morning" else "Tomorrow" }}, {{ target }}
+                </p>
+
+                <div
+                    class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
+                >
+                    <!-- Kirkwood section -->
+                    <div
+                        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+                    >
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg font-medium text-gray-900">
+                                Kirkwood
+                            </h2>
+                        </div>
+                        <div class="px-4 py-5 sm:p-6">
+                            <div
+                                data-html="ski/kirkwood"
+                                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
+                            >
+                                <div class="animate-pulse">Loading...</div>
+                                <div class="content"></div>
+                            </div>
+                        </div>
+                        <div class="px-4 py-5 sm:p-6">
+                            {% for camera in kirkwood_cameras %}
+                            {% include "camera_tile.html" %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Waterhouse section -->
+                    <div
+                        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+                    >
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg font-medium text-gray-900">
+                                Waterhouse
+                            </h2>
+                        </div>
+                        <div class="px-4 py-5 sm:p-6">
+                            <div
+                                data-html="ski/waterhouse"
+                                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
+                            >
+                                <div class="animate-pulse">Loading...</div>
+                                <div class="content"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Roads section -->
+                    <div
+                        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+                    >
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg font-medium text-gray-900">
+                                Roads
+                            </h2>
+                        </div>
+                        <div class="px-4 py-5 sm:p-6">
+                            <div
+                                data-html="ski/roads"
+                                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
+                            >
+                                <div class="animate-pulse">Loading...</div>
+                                <div class="content"></div>
+                            </div>
+                        </div>
+                        <div class="px-4 py-5 sm:p-6">
+                            <p class="mb-4 text-sm text-gray-500">
+                                No cameras are available on SR 89 over Luther
+                                Pass or SR 88 over Carson Pass.
+                            </p>
+                            {% for camera in road_cameras %}
+                            {% include "camera_tile.html" %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="dist/main.js?v={{ asset_version('main.js') }}"></script>
+        <script src="dist/traffic.js?v={{ asset_version('traffic.js') }}"></script>
+    </body>
+</html>

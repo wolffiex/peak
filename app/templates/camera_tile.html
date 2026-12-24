@@ -1,0 +1,20 @@
+<div class="bg-gray-50 rounded-lg overflow-hidden shadow camera-container w-full">
+    <div class="p-3 border-b border-gray-200 text-center-important">
+        <h3 class="text-md font-medium text-gray-900 centered-element">{{ camera.name }}</h3>
+    </div>
+    <div class="relative aspect-video overflow-hidden text-center-important">
+        <video
+            data-stream-url="{{ camera.stream }}"
+            poster="{{ camera.url }}"
+            aria-label="{{ camera.name }}"
+            class="w-full h-full object-cover"
+            muted
+            playsinline
+            preload="none"
+        ></video>
+        <p class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-sm py-1" data-stream-status hidden></p>
+    </div>
+    <div class="caption-container text-center-important">
+        <p class="text-sm text-gray-600 centered-element">{{ camera.description }}</p>
+    </div>
+</div>

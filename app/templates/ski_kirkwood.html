@@ -1,0 +1,22 @@
+<div class="mb-4 text-sm">
+    {% if terrain %}
+    <div class="font-medium text-gray-900">
+        {{ terrain.lifts_open }} of {{ terrain.lifts_total }} lifts open
+    </div>
+    <ul>
+        {% for area, lifts in terrain.lifts_by_area.items() %}
+        <li>{{ area }}: {{ lifts.open }} of {{ lifts.total }}</li>
+        {% endfor %}
+    </ul>
+    <div class="text-xs text-gray-500">
+        Latest status, {{ terrain.updated }}
+    </div>
+    {% else %}
+    <div class="font-medium text-gray-900">Lift status unavailable</div>
+    {% endif %}
+</div>
+{% include "ski_report.html" %}
+<p class="text-xs text-gray-500">
+    {% if snow_report %}Snow report: {{ snow_report.updated }}.{% endif %}
+    <a class="underline" href="https://www.kirkwood.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx">Kirkwood lift status</a>
+</p>

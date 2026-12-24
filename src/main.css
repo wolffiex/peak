@@ -20,3 +20,22 @@
 .prose p {
   @apply my-2;
 }
+
+/* Camera tiles, shared by the traffic and ski pages */
+.camera-container {
+  max-width: 450px;
+  margin: 0 auto 1.5rem;
+}
+
+.caption-container {
+  padding: 0.75rem 0.75rem 1.25rem;
+}
+
+.text-center-important {
+  text-align: center !important;
+}
+
+.centered-element {
+  text-align: center !important;
+  margin: 0 auto !important;
+}

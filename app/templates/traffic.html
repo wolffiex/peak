@@ -5,28 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link href="dist/main.css?v={{ asset_version('main.css') }}" rel="stylesheet" />
         <style>
-            .camera-container {
-                max-width: 450px;
-                margin: 0 auto;
-                margin-bottom: 1.5rem;
-            }
             .main-container {
                 max-width: 1000px; 
                 margin: 0 auto;
             }
             .section-container {
                 margin-bottom: 4rem;
-            }
-            .text-center-important {
-                text-align: center !important;
-            }
-            .centered-element {
-                text-align: center !important;
-                margin: 0 auto !important;
-            }
-            .caption-container {
-                padding: 0.75rem;
-                padding-bottom: 1.25rem;
             }
         </style>
     </head>
@@ -60,26 +44,7 @@
                         </div>
                         <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 justify-items-center">
                             {% for camera in cameras %}
-                            <div class="bg-gray-50 rounded-lg overflow-hidden shadow camera-container w-full">
-                                <div class="p-3 border-b border-gray-200 text-center-important">
-                                    <h3 class="text-md font-medium text-gray-900 centered-element">{{ camera.name }}</h3>
-                                </div>
-                                <div class="relative aspect-video overflow-hidden text-center-important">
-                                    <video
-                                        data-stream-url="{{ camera.stream }}"
-                                        poster="{{ camera.url }}"
-                                        aria-label="{{ camera.name }}"
-                                        class="w-full h-full object-cover"
-                                        muted
-                                        playsinline
-                                        preload="none"
-                                    ></video>
-                                    <p class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-sm py-1" data-stream-status hidden></p>
-                                </div>
-                                <div class="caption-container text-center-important">
-                                    <p class="text-sm text-gray-600 centered-element">{{ camera.description }}</p>
-                                </div>
-                            </div>
+                            {% include "camera_tile.html" %}
                             {% endfor %}
                         </div>
                     </div>

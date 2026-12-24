@@ -1,0 +1,5 @@
+{% if report_html %}
+<div class="[&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1">{{ report_html | safe }}</div>
+{% else %}
+<p>The written summary is unavailable. Reload to try again.</p>
+{% endif %}

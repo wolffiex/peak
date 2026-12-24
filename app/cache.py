@@ -238,12 +238,16 @@ class PostgresCache:
 postgres_cache = PostgresCache()
 
 
-def cached(ttl_seconds):
+def cached(ttl_seconds, key=None):
     """
     Decorator that caches function results for specified seconds.
     Works across multiple processes by using Postgres-based caching.
 
     This decorator works with both regular and async functions.
+
+    By default all calls to a function share one entry, whatever the arguments.
+    Pass key, a function of the same arguments that returns a string, to keep a
+    separate entry for each string.
 
     Usage:
         @cached(300)  # Cache for 5 minutes
@@ -257,11 +261,15 @@ def cached(ttl_seconds):
     import inspect
 
     def decorator(func):
+        def get_cache_key(args, kwargs):
+            name = f"{func.__module__}.{func.__name__}"
+            return f"{name}:{key(*args, **kwargs)}" if key else name
+
         is_async = inspect.iscoroutinefunction(func)
 
         @functools.wraps(func)
         async def async_wrapper(*args, **kwargs):
-            cache_key = f"{func.__module__}.{func.__name__}"
+            cache_key = get_cache_key(args, kwargs)
             worker_id = os.environ.get("UVICORN_WORKER_ID", "unknown")
             print(f"[CACHE] Worker {worker_id} executing {func.__name__}")
 
@@ -296,22 +304,17 @@ def cached(ttl_seconds):
 
             # We have the lock, compute the result
             print(f"[CACHE] Worker {worker_id} executing function directly with lock")
-            result = await func(*args, **kwargs)
-
             try:
-                # Pass the connection with the lock to set
-                postgres_cache.set(cache_key, result, ttl_seconds, conn, cur)
-                # Don't close conn and cur - set() will handle that
-                conn = None
-                cur = None
-            except Exception as e:
-                print(f"[CACHE] Warning: Could not cache result: {e}")
-                if conn:
-                    conn.close()
-                    conn = None
-                if cur:
-                    cur.close()
-                    cur = None
+                result = await func(*args, **kwargs)
+                try:
+                    # Pass the connection with the lock to set
+                    postgres_cache.set(cache_key, result, ttl_seconds, conn, cur)
+                except Exception as e:
+                    # set() can raise if the connection dropped while computing
+                    print(f"[CACHE] Warning: Could not cache result: {e}")
+            finally:
+                cur.close()
+                conn.close()
 
             execution_time = (datetime.now() - start_time).total_seconds()
             print(f"[CACHE] Total execution time: {execution_time:.2f} seconds")
@@ -320,7 +323,7 @@ def cached(ttl_seconds):
 
         @functools.wraps(func)
         def sync_wrapper(*args, **kwargs):
-            cache_key = f"{func.__module__}.{func.__name__}"
+            cache_key = get_cache_key(args, kwargs)
             worker_id = os.environ.get("UVICORN_WORKER_ID", "unknown")
             print(f"[CACHE] Worker {worker_id} executing {func.__name__}")
 
@@ -355,22 +358,17 @@ def cached(ttl_seconds):
 
             # We have the lock, compute the result
             print(f"[CACHE] Worker {worker_id} executing function directly with lock")
-            result = func(*args, **kwargs)
-
             try:
-                # Pass the connection with the lock to set
-                postgres_cache.set(cache_key, result, ttl_seconds, conn, cur)
-                # Don't close conn and cur - set() will handle that
-                conn = None
-                cur = None
-            except Exception as e:
-                print(f"[CACHE] Warning: Could not cache result: {e}")
-                if conn:
-                    conn.close()
-                    conn = None
-                if cur:
-                    cur.close()
-                    cur = None
+                result = func(*args, **kwargs)
+                try:
+                    # Pass the connection with the lock to set
+                    postgres_cache.set(cache_key, result, ttl_seconds, conn, cur)
+                except Exception as e:
+                    # set() can raise if the connection dropped while computing
+                    print(f"[CACHE] Warning: Could not cache result: {e}")
+            finally:
+                cur.close()
+                conn.close()
 
             execution_time = (datetime.now() - start_time).total_seconds()
             print(f"[CACHE] Total execution time: {execution_time:.2f} seconds")
