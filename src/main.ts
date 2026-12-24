@@ -7,7 +7,7 @@ interface StreamBlock extends HTMLElement {
 globalThis.updateControl = async (entityId: string, currentState: string) => {
   try {
     const newState = currentState === "on" ? "off" : "on";
-    const response = await fetch("/controls", {
+    const response = await fetch("controls", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -33,7 +33,7 @@ globalThis.updateControl = async (entityId: string, currentState: string) => {
 
 async function injectControls(target: HTMLElement): Promise<void> {
   try {
-    const response = await fetch("/controls");
+    const response = await fetch("controls");
     const html = await response.text();
     target.innerHTML = html;
   } catch (error) {
@@ -43,7 +43,7 @@ async function injectControls(target: HTMLElement): Promise<void> {
 
 function initializeStream(block: StreamBlock): void {
   const context = block.dataset.stream;
-  const eventSource = new EventSource(`/stream/${context}`);
+  const eventSource = new EventSource(`stream/${context}`);
   const content = block.querySelector(".content");
 
   if (!content) return;

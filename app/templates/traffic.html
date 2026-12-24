@@ -3,7 +3,7 @@
     <head>
         <title>Traffic Conditions</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link href="{{ url_for('dist', path='main.css') }}?v={{ asset_version('main.css') }}" rel="stylesheet" />
+        <link href="dist/main.css?v={{ asset_version('main.css') }}" rel="stylesheet" />
         <style>
             .camera-container {
                 max-width: 450px;
@@ -87,6 +87,6 @@
                 </div>
             </div>
         </div>
-        <script src="{{ url_for('dist', path='traffic.js') }}?v={{ asset_version('traffic.js') }}"></script>
+        <script src="dist/traffic.js?v={{ asset_version('traffic.js') }}"></script>
     </body>
 </html>

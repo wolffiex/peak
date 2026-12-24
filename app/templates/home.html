@@ -3,7 +3,7 @@
     <head>
         <title>Peak Conditions</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link href="{{ url_for('dist', path='main.css') }}?v={{ asset_version('main.css') }}" rel="stylesheet" />
+        <link href="dist/main.css?v={{ asset_version('main.css') }}" rel="stylesheet" />
     </head>
     <body class="h-full bg-gray-50">
         <div class="min-h-full">
@@ -26,7 +26,7 @@
                         </div>
                         <div class="px-4 py-5 sm:p-6">
                             <div
-                                data-html="/today/content"
+                                data-html="today/content"
                                 class="text-gray-600 min-h-[12rem]"
                             >
                                 <div class="animate-pulse">Loading...</div>
@@ -64,7 +64,7 @@
                         </div>
                         <div class="px-4 py-5 sm:p-6">
                             <div
-                                data-html="/weather"
+                                data-html="weather"
                                 class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
                             >
                                 <div class="animate-pulse">Loading...</div>
@@ -86,7 +86,7 @@
                         </div>
                         <div class="px-4 py-5 sm:p-6">
                             <div
-                                data-html="/events"
+                                data-html="events"
                                 class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
                             >
                                 <div class="animate-pulse">Loading...</div>
@@ -108,7 +108,7 @@
                         </div>
                         <div class="px-4 py-5 sm:p-6">
                             <div
-                                data-html="/planets"
+                                data-html="planets"
                                 class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
                             >
                                 <div class="animate-pulse">Loading...</div>
@@ -120,6 +120,6 @@
             </div>
         </div>
 
-        <script src="{{ url_for('dist', path='main.js') }}?v={{ asset_version('main.js') }}"></script>
+        <script src="dist/main.js?v={{ asset_version('main.js') }}"></script>
     </body>
 </html>

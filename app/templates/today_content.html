@@ -8,7 +8,7 @@
 
     <div class="flex items-center gap-4">
         <img
-            src="{{ url_for('static', path='icons/' + moon_icon + '.svg') }}"
+            src="static/icons/{{ moon_icon }}.svg"
             alt="{{ phase_name }}"
             width="80"
             height="80"
@@ -38,7 +38,7 @@
         ] %}
         <div class="flex items-center gap-3">
             <img
-                src="{{ url_for('static', path='icons/' + icon + '.svg') }}"
+                src="static/icons/{{ icon }}.svg"
                 alt="{{ label }}"
                 width="40"
                 height="40"
