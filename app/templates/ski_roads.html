@@ -1,82 +1,15 @@
-<div class="mb-4 text-sm">
-    {% for conflict in conflicts %}
-    <div class="mb-3 p-3 rounded bg-yellow-100 text-yellow-900">
-        <div class="font-medium">
-            Caltrans sources disagree about {{ "US" if conflict.road == "50" else "SR" }} {{ conflict.road }}
-        </div>
-        <div>Chain-control feed: {{ conflict.chain_control_feed }}</div>
-        <div>Road conditions page: {{ conflict.road_conditions_page }}</div>
-    </div>
-    {% endfor %}
-
-    {% macro segment_rows(segments) %}
-    {% for segment in segments %}
-    <tr class="align-top">
-        <td class="py-1 pr-2">
-            {{ "US" if segment.road == "50" else "SR" }} {{ segment.road }} {{ segment.name }}
-        </td>
-        <td class="py-1 {{ 'font-bold text-red-700' if segment.restricted }}">
-            {{ segment.status | replace("UNAVAILABLE", "Status unavailable") }}
-        </td>
-    </tr>
-    {% endfor %}
-    {% endmacro %}
-    <table class="w-full text-left">
-        <caption class="mb-1 text-left font-medium text-gray-900">
-            Latest chain-control signs
-        </caption>
-        <tbody>
-            {{ segment_rows(chain_controls | rejectattr("off_route")) }}
-            <tr>
-                <th class="pt-2 text-xs font-medium text-gray-500" colspan="2">
-                    Off this route
-                </th>
-            </tr>
-            {{ segment_rows(chain_controls | selectattr("off_route")) }}
-        </tbody>
-    </table>
-    {% if chain_controls_updated %}
-    <div class="text-xs text-gray-500">
-        Caltrans feed updated {{ chain_controls_updated }}
-    </div>
-    {% endif %}
-
-    <div class="mt-3 font-medium text-gray-900">Lane closures</div>
-    {% if lane_closures is none %}
-    <div>Lane closures unavailable</div>
-    {% else %}
-    {% for closure in lane_closures %}
-    <div>
-        {{ closure.road }}, {{ closure.where }}: {{ closure.type }}, {{ closure.work }}.
-        {{ closure.state }}, {{ closure.from }} to {{ closure.to }}.
-    </div>
-    {% else %}
-    <div>None listed on this route</div>
-    {% endfor %}
-    {% endif %}
-
-    {# Open the list if it has a notice for this route or a missing page #}
-    {% set ns = namespace(open=false) %}
-    {% for notices in road_conditions_page.values() %}
-    {% if notices == "UNAVAILABLE" or notices.route %}{% set ns.open = true %}{% endif %}
-    {% endfor %}
-    <details class="mt-3" {{ "open" if ns.open }}>
-        <summary class="cursor-pointer">Caltrans road conditions page</summary>
-        {% for road, notices in road_conditions_page.items() %}
-        <div class="mt-2 font-medium">{{ "US" if road == "50" else "SR" }} {{ road }}</div>
-        {% if notices == "UNAVAILABLE" %}
-        <div>Unavailable</div>
-        {% else %}
-        {% for notice in notices.route + notices.other %}
-        <div class="mt-1">{{ notice }}</div>
-        {% else %}
-        <div>No restrictions reported</div>
-        {% endfor %}
-        {% endif %}
-        {% endfor %}
-    </details>
-</div>
-{% include "ski_report.html" %}
+{% set colors = {
+    "open": "bg-green-100 text-green-900",
+    "chains": "bg-yellow-100 text-yellow-900",
+    "closed": "bg-red-700 text-white",
+    "unknown": "bg-gray-200 text-gray-900",
+} %}
+{% if headline %}
+<p class="p-3 rounded text-lg font-bold {{ colors[status] }}">{{ headline }}</p>
+{% endif %}
+{% if text %}
+<p>{{ text }}</p>
+{% endif %}
 <p class="text-xs text-gray-500">
     <a class="underline" href="https://quickmap.dot.ca.gov/">Caltrans QuickMap</a>
 </p>

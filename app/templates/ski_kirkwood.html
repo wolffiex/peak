@@ -1,22 +1,90 @@
-<div class="mb-4 text-sm">
-    {% if terrain %}
-    <div class="font-medium text-gray-900">
-        {{ terrain.lifts_open }} of {{ terrain.lifts_total }} lifts open
-    </div>
-    <ul>
-        {% for area, lifts in terrain.lifts_by_area.items() %}
-        <li>{{ area }}: {{ lifts.open }} of {{ lifts.total }}</li>
-        {% endfor %}
-    </ul>
-    <div class="text-xs text-gray-500">
-        Latest status, {{ terrain.updated }}
-    </div>
-    {% else %}
-    <div class="font-medium text-gray-900">Lift status unavailable</div>
-    {% endif %}
-</div>
-{% include "ski_report.html" %}
-<p class="text-xs text-gray-500">
-    {% if snow_report %}Snow report: {{ snow_report.updated }}.{% endif %}
-    <a class="underline" href="https://www.kirkwood.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx">Kirkwood lift status</a>
+{% macro heading(text) %}
+<h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ text }}</h3>
+{% endmacro %}
+{% set difficulty = {
+    "Green": ("●", "text-green-600"),
+    "Blue": ("■", "text-blue-600"),
+    "Black": ("◆", "text-gray-900"),
+} %}
+
+{% if all_lifts_down %}
+<p class="p-3 rounded bg-red-100 text-red-900 font-medium">
+    {{ "No lifts are open or scheduled today." if mode == "morning" else "No lifts are running today." }}
 </p>
+{% endif %}
+
+{% if stoke %}
+{{ heading("Stoke level") }}
+<div class="flex items-center gap-3">
+    <div class="text-4xl font-bold text-gray-900">
+        {{ stoke }}<span class="text-lg font-normal text-gray-500">/5</span>
+    </div>
+    <div class="flex flex-1 gap-1" aria-hidden="true">
+        {% for level in range(1, 6) %}
+        <div class="h-4 flex-1 rounded {{ 'bg-orange-500' if level <= stoke else 'bg-gray-200' }}"></div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% if why %}
+<p class="font-medium text-gray-900">{{ why }}</p>
+{% endif %}
+
+{% if snow or ski %}
+{{ heading("Ski report") }}
+{% endif %}
+{% if snow %}
+<dl class="flex gap-6">
+    {% for label, value in [
+        ("Last 24 hours", snow["24_hour_inches"]),
+        ("Last 7 days", snow["7_day_inches"]),
+        ("Base", snow.base_depth_inches),
+    ] %}
+    <div>
+        <dt class="text-xs text-gray-500">{{ label }}</dt>
+        <dd class="text-lg font-bold text-gray-900">{{ value }} in</dd>
+    </div>
+    {% endfor %}
+</dl>
+{% if snow.surface %}<p>Surface: {{ snow.surface }}</p>{% endif %}
+{% endif %}
+{% if ski %}
+<p>{{ ski }}</p>
+{% elif snow or grooming %}
+<p>No write-up right now. Reload to try again.</p>
+{% endif %}
+
+{% if weather %}
+{{ heading("Weather") }}
+<p>{{ weather }}</p>
+{% endif %}
+
+{% if grooming %}
+{{ heading("Groomed this morning" if mode == "morning" else "Today's grooming") }}
+{% if picks %}
+<p class="font-medium text-gray-900">Picks: {{ picks | join(", ") }}</p>
+{% endif %}
+{% for area, runs in grooming.items() %}
+<p>
+    <span class="font-medium text-gray-900">{{ area }}:</span>
+    {% for run in runs %}
+    {% set symbol, color = difficulty.get(run.difficulty, ("◆", "text-gray-900")) %}
+    <span class="whitespace-nowrap"><span class="{{ color }}" role="img" aria-label="{{ run.difficulty }}">{{ symbol }}</span> {{ run.name }}</span>{{ "," if not loop.last }}
+    {% endfor %}
+</p>
+{% endfor %}
+{% endif %}
+
+{% if events %}
+{{ heading("On the mountain") }}
+{% for event in events %}
+<p>
+    <span class="font-medium text-gray-900">{{ event.when }}: {{ event.title }}</span><br />
+    {{ event.details }}
+</p>
+{% endfor %}
+{% endif %}
+
+{% if not (snow or ski or weather or grooming or events) %}
+<p>No report right now. Reload to try again.</p>
+{% endif %}
