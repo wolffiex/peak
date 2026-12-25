@@ -1,7 +1,7 @@
 <!doctype html>
 <html class="h-full">
     <head>
-        <title>Traffic Conditions</title>
+        <title>Road Conditions</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link href="dist/main.css?v={{ asset_version('main.css') }}" rel="stylesheet" />
         <style>
@@ -18,7 +18,7 @@
         <div class="min-h-full">
             <div class="py-6 px-4 sm:px-6 lg:px-8 main-container">
                 <h1 class="text-3xl font-bold text-gray-900 mb-4 text-center">
-                    Traffic Cameras
+                    Road Cameras
                 </h1>
                 <nav class="flex justify-center gap-2 mb-8" aria-label="Direction of travel">
                     {% for value, label in [("sf", "Tahoe → SF"), ("tahoe", "SF → Tahoe")] %}
@@ -52,6 +52,6 @@
                 </div>
             </div>
         </div>
-        <script src="dist/traffic.js?v={{ asset_version('traffic.js') }}"></script>
+        <script src="dist/roads.js?v={{ asset_version('roads.js') }}"></script>
     </body>
 </html>

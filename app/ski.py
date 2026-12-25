@@ -21,7 +21,7 @@ from .api import call_anthropic_api
 from .cache import cached
 from .http_client import http_client
 from .prompts import get_standard_system_prompt
-from .traffic import TRAFFIC_CAMERAS
+from .roads import TRAFFIC_CAMERAS
 from .utils import LOCAL_TIMEZONE, localize_time
 
 CACHE_SECONDS = 600

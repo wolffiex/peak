@@ -12,7 +12,7 @@ const logSummary = document.querySelector<HTMLElement>(
 
 // Newest first, in the "Stream log" panel at the top of the page
 function log(message: string): void {
-  console.log(`[traffic] ${message}`);
+  console.log(`[roads] ${message}`);
   if (!logLines) return;
   const line = document.createElement("div");
   line.textContent = `${new Date().toLocaleTimeString()}  ${message}`;

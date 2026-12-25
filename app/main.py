@@ -9,7 +9,7 @@ import asyncio
 import traceback
 from app import ha
 from app import weather
-from app import traffic
+from app import roads
 from app import events
 from app import planets
 from app import today
@@ -36,7 +36,7 @@ app.mount("/static", StaticFiles(directory=str(BASE_PATH / "static")), name="sta
 
 ha.install_routes(app, templates)
 weather.install_routes(app, templates)
-traffic.install_routes(app, templates)
+roads.install_routes(app, templates)
 events.install_routes(app, templates)
 planets.install_routes(app, templates)
 today.install_routes(app, templates)

@@ -2,7 +2,7 @@ from collections import defaultdict
 from typing import Literal
 
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 # Caltrans cameras with live video, in driving order from South Lake Tahoe to SF.
 # "url" is the still image shown until the video in "stream" starts playing.
@@ -336,12 +336,18 @@ def get_sections(to="sf"):
 def install_routes(app, templates):
     router = APIRouter()
 
-    @router.get("/traffic", response_class=HTMLResponse)
-    async def traffic_page(request: Request, to: Literal["sf", "tahoe"] = "sf"):
+    @router.get("/roads", response_class=HTMLResponse)
+    async def roads_page(request: Request, to: Literal["sf", "tahoe"] = "sf"):
         sections = get_sections(to)
         return templates.TemplateResponse(
-            "traffic.html", {"request": request, "sections": sections, "to": to}
+            "roads.html", {"request": request, "sections": sections, "to": to}
         )
+
+    @router.get("/traffic")
+    async def old_traffic_page(request: Request):
+        # Relative, so it also works when proxied under a path prefix
+        query = request.url.query
+        return RedirectResponse(f"roads?{query}" if query else "roads")
 
     if app:
         app.include_router(router)

@@ -21,7 +21,7 @@
   @apply my-2;
 }
 
-/* Camera tiles, shared by the traffic and ski pages */
+/* Camera tiles, shared by the roads and ski pages */
 .camera-container {
   max-width: 450px;
   margin: 0 auto 1.5rem;
