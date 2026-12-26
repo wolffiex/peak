@@ -74,16 +74,16 @@
       class="{{ button }} w-full bg-gray-100 px-4 text-gray-900" {{ "disabled" if not online }}>
       {{- "Stop clean cycle" if cleaning else "Start clean cycle" -}}
     </button>
+    {% if cleaning or (online and tub.clean_failed) %}
     <p class="mt-2 text-sm text-gray-600">
-      {%- if cleaning and tub.clean == "running" -%}
-      Clean cycle running
-      {%- elif cleaning -%}
-      Clean cycle starting…
-      {%- elif online and tub.clean_failed -%}
+      {%- if not cleaning -%}
       The clean cycle did not start, as far as the jets show.
+      {%- elif tub.clean == "running" -%}
+      Clean cycle running
       {%- else -%}
-      Runs jet 1 on high for 10 minutes, for use after adding chemicals.
+      Clean cycle starting…
       {%- endif -%}
     </p>
+    {% endif %}
   </div>
 </div>
