@@ -1,4 +1,5 @@
 import { initializeHotTub } from "./hot_tub";
+import { initializeThermostats } from "./thermostats";
 
 interface StreamBlock extends HTMLElement {
   dataset: {
@@ -111,4 +112,15 @@ const tubTarget = document.querySelector<HTMLElement>("[data-tub-content]");
 const tubNote = document.querySelector<HTMLElement>("[data-tub-note]");
 if (tubTarget && tubNote) {
   initializeHotTub(tubTarget, tubNote);
+}
+
+// Initialize the thermostats card
+const thermostatsTarget = document.querySelector<HTMLElement>(
+  "[data-thermostats-content]",
+);
+const thermostatsNote = document.querySelector<HTMLElement>(
+  "[data-thermostats-note]",
+);
+if (thermostatsTarget && thermostatsNote) {
+  initializeThermostats(thermostatsTarget, thermostatsNote);
 }

@@ -1,6 +1,6 @@
 import os
 import asyncio
-from fastapi import Request
+from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 # from fastapi.templating import Jinja2Templates
@@ -15,6 +15,50 @@ CONTROLS = {
     "Snowflake lights": "switch.snowflake",
     "Icicle lights": "switch.front_porch_icicle_lights",
 }
+
+
+def _headers():
+    return {"Authorization": f"Bearer {HA_ACCESS_TOKEN}"}
+
+
+async def read_states(entity_ids):
+    """State objects by entity id. Unavailable ones are None."""
+
+    async def read(client, entity_id):
+        response = await client.get(
+            f"{HA_API_URL}/states/{entity_id}", headers=_headers()
+        )
+        if response.status_code == 404:
+            return None
+        response.raise_for_status()
+        entity = response.json()
+        return None if entity["state"] in ("unavailable", "unknown") else entity
+
+    async with httpx.AsyncClient(timeout=5) as client:
+        states = await asyncio.gather(*(read(client, i) for i in entity_ids))
+    return dict(zip(entity_ids, states))
+
+
+async def call_service(domain, service, data, refused, timeout=30):
+    """Call a service, which waits for the device but only for so long.
+
+    A timeout is not a failure: the page keeps waiting for the new state.
+    Other failures raise HTTPException, with `refused` as the message when
+    Home Assistant or the device turned the call down.
+    """
+    url = f"{HA_API_URL}/services/{domain}/{service}"
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=5)) as c:
+            response = await c.post(url, headers=_headers(), json=data)
+            response.raise_for_status()
+    except httpx.ReadTimeout:
+        print(f"No reply yet from {domain}.{service} {data}")
+    except httpx.HTTPStatusError as e:
+        print(f"{domain}.{service} {data} failed: {e!r} {e.response.text[:300]}")
+        raise HTTPException(502, refused)
+    except httpx.HTTPError as e:
+        print(f"{domain}.{service} {data} failed: {e!r}")
+        raise HTTPException(502, "Can't reach Home Assistant.")
 
 
 async def render_controls(request: Request, templates):

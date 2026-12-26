@@ -9,6 +9,7 @@ import asyncio
 import traceback
 from app import ha
 from app import hot_tub
+from app import thermostats
 from app import weather
 from app import roads
 from app import events
@@ -37,6 +38,7 @@ app.mount("/static", StaticFiles(directory=str(BASE_PATH / "static")), name="sta
 
 ha.install_routes(app, templates)
 hot_tub.install_routes(app, templates)
+thermostats.install_routes(app, templates)
 weather.install_routes(app, templates)
 roads.install_routes(app, templates)
 events.install_routes(app, templates)

@@ -1,0 +1,80 @@
+{#- Also included in home.html without thermostats, as the loading and offline view -#}
+{% set units = thermostats if thermostats is defined else [
+  {"key": "master_bedroom", "name": "Master Bedroom"},
+  {"key": "hallway", "name": "Hallway"},
+] %}
+{% set mode_names = mode_names if mode_names is defined else {"heat": "Heat", "cool": "Cool", "heat_cool": "Heat/Cool", "off": "Off"} %}
+{% set button = "min-h-[44px] rounded-lg text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed" %}
+<div class="divide-y divide-gray-200">
+  {% for unit in units %}
+  {% set id = "thermostat-" ~ unit.key %}
+  {% set targets = unit.targets if unit.online else [none] %}
+  <section
+    class="space-y-4 py-5 first:pt-0 last:pb-0"
+    aria-labelledby="{{ id }}-name"
+    data-thermostat="{{ unit.key }}"
+    data-name="{{ unit.name }}"
+    data-online="{{ 'true' if unit.online else 'false' }}"
+    {% if unit.online %}
+    data-confirmed="{{ unit.confirmed | tojson | forceescape }}"
+    data-min="{{ unit.min }}"
+    data-max="{{ unit.max }}"
+    data-gap="{{ min_gap }}"
+    {% endif %}
+  >
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 id="{{ id }}-name" class="text-sm font-medium text-gray-900">{{ unit.name }}</h3>
+        <p class="mt-1 text-sm text-gray-600">
+          <span class="font-medium" data-status>
+            {{- unit.status if unit.online else ("Loading…" if loading else "Offline") -}}
+          </span>
+          {%- if unit.online and unit.humidity is not none %}
+          <span class="ml-2 text-xs text-gray-500">{{ unit.humidity }}% humidity</span>
+          {%- endif %}
+        </p>
+      </div>
+      <div class="text-4xl font-semibold text-gray-900">
+        <span class="sr-only">Current temperature</span>
+        {{- "%d°F" % unit.current if unit.online and unit.current is not none else "–" }}
+      </div>
+    </div>
+
+    {% if unit.eco %}
+    <div class="flex items-center justify-between rounded-lg bg-green-50 pl-3">
+      <span class="text-sm font-medium text-green-900">Eco</span>
+      <button type="button" id="{{ id }}-eco" data-action="eco" data-value="off"
+        aria-label="Turn off Eco for {{ unit.name }}" class="{{ button }} px-3 text-green-900 underline">Turn off</button>
+    </div>
+    {% endif %}
+
+    {#- The page enables the buttons that are within the limits #}
+    {% for target in targets %}
+    {% set label = ["Heat to", "Cool to"][loop.index0] if targets | length == 2 else "Target" %}
+    {% set spoken = unit.name ~ [" heating", " cooling"][loop.index0] ~ " target" if targets | length == 2 else unit.name ~ " target" %}
+    <div class="flex items-center justify-between" role="group" aria-label="{{ spoken }}">
+      <span class="text-sm font-medium text-gray-900">{{ label }}</span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="{{ id }}-lower-{{ loop.index0 }}" data-step="-1" data-part="{{ loop.index0 }}"
+          aria-label="Lower {{ spoken }}" class="{{ button }} w-12 bg-gray-100 text-xl text-gray-900" disabled>−</button>
+        <span class="w-16 text-center text-lg font-semibold text-gray-900" data-target aria-live="polite">
+          {{- "%d°F" % target if target is not none else "–" -}}
+        </span>
+        <button type="button" id="{{ id }}-raise-{{ loop.index0 }}" data-step="1" data-part="{{ loop.index0 }}"
+          aria-label="Raise {{ spoken }}" class="{{ button }} w-12 bg-gray-100 text-xl text-gray-900" disabled>+</button>
+      </div>
+    </div>
+    {% endfor %}
+
+    {% set modes = unit.modes if unit.online else mode_names %}
+    <div class="flex gap-1" role="group" aria-label="{{ unit.name }} mode">
+      {% for mode in modes %}
+      <button type="button" id="{{ id }}-mode-{{ mode }}" data-action="mode" data-value="{{ mode }}"
+        aria-pressed="{{ 'true' if unit.online and unit.confirmed.mode == mode else 'false' }}"
+        class="{{ button }} min-w-[44px] flex-1 bg-gray-100 text-gray-900 aria-pressed:bg-indigo-600 aria-pressed:text-white"
+        {{ "disabled" if not unit.online }}>{{ mode_names[mode] | replace("/", "/<wbr>" | safe) }}</button>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>

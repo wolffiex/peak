@@ -2,6 +2,8 @@
 // Assistant has confirmed. Changes show at once, and stay shown until Home
 // Assistant confirms them, which can take one of its 60-second polls.
 
+import { postForHtml } from "./post";
+
 type Value = number | string;
 
 interface Change {
@@ -143,20 +145,6 @@ export function initializeHotTub(card: HTMLElement, note: HTMLElement): void {
     scheduleRefresh();
   }
 
-  async function post(action: string, value: Value): Promise<string> {
-    const response = await fetch("hot-tub", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, value }),
-      keepalive: true, // finish even if the page is closed
-    });
-    if (response.ok) return response.text();
-    const detail = (await response.json().catch(() => null))?.detail;
-    throw new Error(
-      typeof detail === "string" ? detail : "Couldn't change the tub.",
-    );
-  }
-
   // Send an action's latest value, one request at a time
   async function send(action: string): Promise<void> {
     if (sending.has(action)) return;
@@ -169,7 +157,11 @@ export function initializeHotTub(card: HTMLElement, note: HTMLElement): void {
       if (action === "target" && targetTimer) break; // still tapping
       sent = change.value;
       try {
-        html = await post(action, sent);
+        html = await postForHtml(
+          "hot-tub",
+          { action, value: sent },
+          "Couldn't change the tub.",
+        );
         if (action === "clean") changes.delete(action);
         else if (change.value === sent) {
           change.deadline = Date.now() + CONFIRM_MS;

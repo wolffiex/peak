@@ -80,6 +80,27 @@
                         </div>
                     </div>
 
+                    <!-- Thermostats section -->
+                    <div
+                        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+                    >
+                        <div class="px-4 py-5 sm:px-6">
+                            <h2 class="text-lg font-medium text-gray-900">
+                                Thermostats
+                            </h2>
+                        </div>
+                        <div class="px-4 py-5 sm:p-6">
+                            <div data-thermostats-content>
+                                {% with loading = true %}{% include "thermostats.html" %}{% endwith %}
+                            </div>
+                            <p
+                                data-thermostats-note
+                                role="status"
+                                class="mt-4 min-h-[1.25rem] text-sm text-gray-600"
+                            ></p>
+                        </div>
+                    </div>
+
                     <!-- Weather section -->
                     <div
                         class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"

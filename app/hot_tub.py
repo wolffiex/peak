@@ -56,28 +56,6 @@ class Command(BaseModel):
     value: StrictInt | StrictStr
 
 
-def _headers():
-    return {"Authorization": f"Bearer {ha.HA_ACCESS_TOKEN}"}
-
-
-async def _read_states():
-    """State objects by entity id. Unavailable ones are None."""
-
-    async def read(client, entity_id):
-        response = await client.get(
-            f"{ha.HA_API_URL}/states/{entity_id}", headers=_headers()
-        )
-        if response.status_code == 404:
-            return None
-        response.raise_for_status()
-        entity = response.json()
-        return None if entity["state"] in ("unavailable", "unknown") else entity
-
-    ids = [*ENTITIES.values(), *LIGHTS]
-    async with httpx.AsyncClient(timeout=5) as client:
-        return dict(zip(ids, await asyncio.gather(*(read(client, i) for i in ids))))
-
-
 def _fahrenheit(entity):
     """Whole degrees, or None if missing or in another unit."""
     if not entity or entity["attributes"].get("unit_of_measurement") != "°F":
@@ -88,7 +66,7 @@ def _fahrenheit(entity):
 async def read_tub():
     """What the card shows. Has only online=False if the tub can't be reached."""
     try:
-        states = await _read_states()
+        states = await ha.read_states([*ENTITIES.values(), *LIGHTS])
         entities = {name: states[entity_id] for name, entity_id in ENTITIES.items()}
 
         def state(name):
@@ -152,24 +130,10 @@ def _save_clean(record, ttl):
     return postgres_cache.set(CLEAN_KEY, record, ttl)
 
 
-async def _call_service(domain, service, data, timeout=30):
-    """Call Home Assistant, which waits for the spa but only for so long.
-
-    A timeout is not a failure: the page keeps waiting for the new state.
-    """
-    url = f"{ha.HA_API_URL}/services/{domain}/{service}"
-    try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=5)) as c:
-            response = await c.post(url, headers=_headers(), json=data)
-            response.raise_for_status()
-    except httpx.ReadTimeout:
-        print(f"Hot tub: no reply yet from {domain}.{service}")
-    except httpx.HTTPStatusError as e:
-        print(f"Hot tub {domain}.{service} failed: {e!r}")
-        raise HTTPException(502, "The tub did not accept that change.")
-    except httpx.HTTPError as e:
-        print(f"Hot tub {domain}.{service} failed: {e!r}")
-        raise HTTPException(502, "Can't reach Home Assistant.")
+async def _call_service(domain, service, data):
+    await ha.call_service(
+        domain, service, data, refused="The tub did not accept that change."
+    )
 
 
 async def _send_clean(value):
