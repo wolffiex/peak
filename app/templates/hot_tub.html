@@ -1,0 +1,89 @@
+{#- Also included in home.html without a tub, as the loading and offline view -#}
+{% set online = tub is defined and tub.online %}
+{% set now = tub.confirmed if online else {} %}
+{% set button = "min-h-[44px] rounded-lg text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed" %}
+<div
+  class="space-y-5"
+  data-tub-online="{{ 'true' if online else 'false' }}"
+  data-tub-confirmed="{{ now | tojson | forceescape }}"
+  {% if online and tub.clean == "starting" %}data-tub-settling{% endif %}
+>
+  <div>
+    <div class="text-5xl font-semibold text-gray-900">
+      <span class="sr-only">Water temperature</span>
+      {{- "%d°F" % tub.water if online and tub.water is not none else "–" }}
+    </div>
+    <p class="mt-1 text-sm font-medium text-gray-600" data-tub-state>
+      {{- tub.status if online else ("Loading…" if loading else "Tub offline") -}}
+    </p>
+  </div>
+
+  {% if online and tub.problem == "on" %}
+  <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+    The tub reports a problem. Check its control panel.
+  </p>
+  {% elif online and tub.problem == "unknown" %}
+  <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+    The tub has not confirmed that it is OK. Check its control panel.
+  </p>
+  {% endif %}
+
+  {% set adjustable = online and now.target is not none %}
+  <div class="flex items-center justify-between" role="group" aria-label="Target temperature">
+    <span class="text-sm font-medium text-gray-900">Target</span>
+    <div class="flex items-center gap-2">
+      <button type="button" id="tub-cooler" data-tub-step="-1" data-limit="{{ min_target }}"
+        aria-label="Lower target temperature" class="{{ button }} w-12 bg-gray-100 text-xl text-gray-900"
+        {{ "disabled" if not adjustable or now.target <= min_target }}>−</button>
+      <span class="w-16 text-center text-lg font-semibold text-gray-900" data-tub-target aria-live="polite">
+        {{- "%d°F" % now.target if adjustable else "–" -}}
+      </span>
+      <button type="button" id="tub-warmer" data-tub-step="1" data-limit="{{ max_target }}"
+        aria-label="Raise target temperature" class="{{ button }} w-12 bg-gray-100 text-xl text-gray-900"
+        {{ "disabled" if not adjustable or now.target >= max_target }}>+</button>
+    </div>
+  </div>
+
+  {% for jet, name, options in [("jet_1", "Jet 1", ["off", "high"]), ("jet_2", "Jet 2", ["off", "low", "high"])] %}
+  <div class="flex items-center justify-between" role="group" aria-label="{{ name }}">
+    <span class="text-sm font-medium text-gray-900">{{ name }}</span>
+    <div class="flex gap-1">
+      {% for option in options %}
+      <button type="button" id="tub-{{ jet }}-{{ option }}" data-tub-action="{{ jet }}" data-tub-value="{{ option }}"
+        aria-pressed="{{ 'true' if now[jet] == option else 'false' }}"
+        class="{{ button }} w-14 bg-gray-100 text-gray-900 aria-pressed:bg-indigo-600 aria-pressed:text-white"
+        {{ "disabled" if not now[jet] }}>{{ option | capitalize }}</button>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <button type="button" id="tub-lights" role="switch" data-tub-action="lights"
+    aria-checked="{{ 'true' if now.lights in ('on', 'some') else 'false' }}"
+    class="{{ button }} group flex w-full items-center justify-between text-gray-900"
+    {{ "disabled" if not now.lights }}>
+    <span>Lights{{ " (some on)" if now.lights == "some" }}</span>
+    <span aria-hidden="true" class="inline-flex h-6 w-11 rounded-full border-2 border-transparent bg-gray-200 transition-colors group-aria-checked:bg-indigo-600">
+      <span class="size-5 rounded-full bg-white shadow transition group-aria-checked:translate-x-5"></span>
+    </span>
+  </button>
+
+  {% set cleaning = online and tub.clean != "idle" %}
+  <div>
+    <button type="button" id="tub-clean" data-tub-clean="{{ 'stop' if cleaning else 'start' }}"
+      class="{{ button }} w-full bg-gray-100 px-4 text-gray-900" {{ "disabled" if not online }}>
+      {{- "Stop clean cycle" if cleaning else "Start clean cycle" -}}
+    </button>
+    <p class="mt-2 text-sm text-gray-600">
+      {%- if cleaning and tub.clean == "running" -%}
+      Clean cycle running
+      {%- elif cleaning -%}
+      Clean cycle starting…
+      {%- elif online and tub.clean_failed -%}
+      The clean cycle did not start, as far as the jets show.
+      {%- else -%}
+      Runs jet 1 on high for 10 minutes, for use after adding chemicals.
+      {%- endif -%}
+    </p>
+  </div>
+</div>

@@ -1,3 +1,5 @@
+import { initializeHotTub } from "./hot_tub";
+
 interface StreamBlock extends HTMLElement {
   dataset: {
     stream: string;
@@ -102,4 +104,11 @@ const controlsTarget = document.querySelector<HTMLElement>(
 );
 if (controlsTarget) {
   injectControls(controlsTarget);
+}
+
+// Initialize the hot tub card
+const tubTarget = document.querySelector<HTMLElement>("[data-tub-content]");
+const tubNote = document.querySelector<HTMLElement>("[data-tub-note]");
+if (tubTarget && tubNote) {
+  initializeHotTub(tubTarget, tubNote);
 }
