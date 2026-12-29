@@ -23,10 +23,11 @@ COMPASS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
 
 def get_report():
-    """Height of the moon and planets each hour, from dusk to midnight."""
-    today = localize_time(datetime.now(timezone.utc)).date()
+    """Height of the moon and planets each hour, from dusk (or now) to midnight."""
+    now = localize_time(datetime.now(timezone.utc))
+    today = now.date()
     _, sunset = get_sunrise_sunset(today)
-    start = localize_time(sunset) + timedelta(hours=1)
+    start = max(now, localize_time(sunset) + timedelta(hours=1))
     midnight = localize_time(local_day_range(today)[1].utc_datetime())
     hours = [start]
     hour = start.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
@@ -60,16 +61,16 @@ Consider the weather forecast, as clouds or cold temps may impact viewing condit
 There are some trees in the backyard, especially to the east and west, so bodies must be high overhead to be observed.
 Just focus on night-time viewing. No early rising. Ignore what will happen after midnight.
 
-People will read this up to six hours from now, so it must not depend on the time of reading:
+People will read this up to an hour from now, so it must not depend on the time of reading:
 - Give the clock times when each body is best seen, and when clouds or snow are forecast.
 - Never write "now", "right now", "currently", "already" or "still", and don't tell anyone to hurry.
 
-Here are the positions of the planets and moon.
+Here are the positions of the planets and moon. Leave out times before the first one listed.
 {get_report()}
 """
 
 
-@cached(6 * 3600, key=today_key)
+@cached(3600, key=today_key)
 async def get_planet_summary():
     """Generate a planet viewing summary that can be cached"""
     messages = [
