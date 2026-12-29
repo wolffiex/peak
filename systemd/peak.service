@@ -1,0 +1,21 @@
+# Install:  systemctl --user enable --now /home/adam/code/peak/systemd/peak.service
+# Restart:  systemctl --user restart peak
+# Logs:     journalctl --user -fu peak -o cat
+
+[Unit]
+Description=Peak Conditions dashboard
+# Keep retrying however often it fails, e.g. while the network comes up at boot.
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=/home/adam/code/peak
+Environment=PYTHONUNBUFFERED=1
+# The login shell supplies ANTHROPIC_API_KEY (~/.zprofile); .env supplies HA_*.
+ExecStart=/usr/bin/zsh -lc 'source ./.env && exec .venv/bin/uvicorn app.main:app --workers 8 --timeout-graceful-shutdown 10'
+Restart=always
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target
