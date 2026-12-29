@@ -59,6 +59,27 @@
             ></p>
         </div>
     </div>
+
+    <!-- Heat tape section -->
+    <div
+        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+    >
+        <div class="px-4 py-5 sm:px-6">
+            <h2 class="text-lg font-medium text-gray-900">
+                Heat Tape
+            </h2>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div data-heat-tape-content>
+                {% with loading = true %}{% include "heat_tape.html" %}{% endwith %}
+            </div>
+            <p
+                data-heat-tape-note
+                role="status"
+                class="mt-4 min-h-[1.25rem] text-sm text-gray-600"
+            ></p>
+        </div>
+    </div>
 </div>
 {% endblock %}
 

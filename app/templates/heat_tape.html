@@ -1,0 +1,13 @@
+{#- Also included in haus.html without a state, as the loading view -#}
+<div class="flex items-center justify-between gap-4">
+  <p class="{{ 'text-4xl font-bold text-gray-900' if state else 'text-gray-600' }}">
+    {{- state | capitalize if state else ("Loading…" if loading else "Offline") -}}
+  </p>
+  {% if state %}
+  {% set other = "off" if state == "on" else "on" %}
+  <button type="button" data-heat-tape-set="{{ other }}"
+    class="min-h-[44px] rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40">
+    {{- "Turn " ~ other ~ "…" -}}
+  </button>
+  {% endif %}
+</div>

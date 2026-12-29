@@ -1,3 +1,4 @@
+import { initializeHeatTape } from "./heat_tape";
 import { initializeHotTub } from "./hot_tub";
 import { initializeThermostats } from "./thermostats";
 
@@ -105,6 +106,15 @@ const controlsTarget = document.querySelector<HTMLElement>(
 );
 if (controlsTarget) {
   injectControls(controlsTarget);
+}
+
+// Initialize the heat tape card
+const tapeTarget = document.querySelector<HTMLElement>(
+  "[data-heat-tape-content]",
+);
+const tapeNote = document.querySelector<HTMLElement>("[data-heat-tape-note]");
+if (tapeTarget && tapeNote) {
+  initializeHeatTape(tapeTarget, tapeNote);
 }
 
 // Initialize the hot tub card
