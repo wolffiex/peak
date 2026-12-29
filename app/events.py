@@ -102,7 +102,7 @@ def preprocess_events_data(intros, results):
     return awaitables
 
 
-@cached(3 * 3600, key=today_key)
+@cached(6 * 3600, key=today_key)
 async def get_events() -> str:
     """Get full events content as a string."""
     # Fetch and parse each source into a compact text list of events.

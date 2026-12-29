@@ -49,42 +49,6 @@ PLANETS = {
 }
 
 
-def format_local_time(utc_time_str, tz, visible=True):
-    """
-    Format a UTC time string to a human-readable local time.
-
-    Args:
-        utc_time_str: UTC time string in the format "%Y-%m-%d %H:%M UTC"
-        tz: The timezone to convert to
-        visible: Whether the object is visible (determines return value if no time)
-
-    Returns:
-        A human-readable string like "Today at 2:30 PM" or "Tomorrow at 3:45 AM"
-    """
-    if not utc_time_str or "No" in utc_time_str or not visible:
-        return "Not visible today"
-
-    # Parse UTC time string
-    utc_time = datetime.strptime(utc_time_str, "%Y-%m-%d %H:%M UTC")
-    utc_time = utc_time.replace(tzinfo=timezone.utc)
-
-    # Convert to local time
-    local_time = utc_time.astimezone(tz)
-
-    # Get today and tomorrow dates in the local timezone
-    today_local = datetime.now(tz).date()
-    tomorrow_local = today_local + timedelta(days=1)
-
-    # Format time with "today" or "tomorrow" prefix
-    time_str = local_time.strftime("%I:%M %p").lstrip("0")
-    if local_time.date() == today_local:
-        return f"Today at {time_str}"
-    elif local_time.date() == tomorrow_local:
-        return f"Tomorrow at {time_str}"
-    else:
-        return f"{local_time.strftime('%A')} at {time_str}"
-
-
 def localize_time(time_obj):
     """
     Convert a datetime object to local Pacific Time.

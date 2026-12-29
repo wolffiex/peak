@@ -17,7 +17,6 @@ from skyfield.almanac import (
 )
 
 from .cache import cached
-from .utils import today_key
 from .utils import (
     EPH as eph,
     LOCATION as location,
@@ -28,6 +27,7 @@ from .utils import (
     get_sunrise_sunset,
     local_day_range,
     localize_time,
+    today_key,
 )
 
 # The moon icons in phase order, where phase runs 0.0 (new) -> 0.5 (full)
@@ -50,9 +50,8 @@ def moon_phase_icon(phase):
     return MOON_ICON_SEQUENCE[index]
 
 
-# skyfield season events: 0 = spring starts, 1 = summer, 2 = autumn, 3 = winter.
-# The season we are IN is the one the next event ends.
-SEASON_ENDED_BY_EVENT = ("winter", "spring", "summer", "autumn")
+# The season that each skyfield season event starts
+SEASONS = ("spring", "summer", "autumn", "winter")
 
 # Traditional full moon names by month. September/October are overridden by
 # the Harvest Moon: the full moon nearest the autumnal equinox.
@@ -72,11 +71,18 @@ FULL_MOON_NAMES = {
 }
 
 
-def _season_countdown(t_now, today):
-    """Return (current season name, days until it ends)."""
-    times, events = find_discrete(t_now, t_now + timedelta(days=120), seasons(eph))
-    change_date = localize_time(times[0].utc_datetime()).date()
-    return SEASON_ENDED_BY_EVENT[events[0]], (change_date - today).days
+def _season_day(today):
+    """Return (current season name, day of the season). It starts on day 1."""
+    _, end = local_day_range(today)
+    times, events = find_discrete(end - timedelta(days=100), end, seasons(eph))
+    start_date = localize_time(times[-1].utc_datetime()).date()
+    return SEASONS[events[-1]], (today - start_date).days + 1
+
+
+def _ordinal(n):
+    """1 -> "1st", 12 -> "12th", 23 -> "23rd"."""
+    teen = n % 100 in (11, 12, 13)
+    return f"{n}{'th' if teen else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def _next_full_moon(t_now, today):
@@ -131,14 +137,14 @@ def get_today_data():
         (t.utc_datetime() for t, e in zip(times, events) if e == 0), None
     )
 
-    season, season_days_left = _season_countdown(t_now, today)
+    season, season_day = _season_day(today)
     full_moon_name, full_moon_days = _next_full_moon(t_now, today)
     phase, illumination = get_moon_phase(t_now)
 
     return {
         "date": now_local.strftime("%A, %B %-d"),
         "season": season,
-        "season_days_left": season_days_left,
+        "season_day": _ordinal(season_day),
         "full_moon_name": full_moon_name,
         "full_moon_days": full_moon_days,
         "sunrise": _format_time(sunrise_utc),
