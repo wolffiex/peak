@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set page = "Haus" %}
+{% block title %}Haus{% endblock %}
+
+{% block content %}
+<div
+    class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
+>
+    <!-- Lights section -->
+    <div
+        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+    >
+        <div class="px-4 py-5 sm:px-6">
+            <h2 class="text-lg font-medium text-gray-900">
+                Lights
+            </h2>
+        </div>
+        <div data-controls-target class="min-h-[15rem]"></div>
+    </div>
+
+    <!-- Hot tub section -->
+    <div
+        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+    >
+        <div class="px-4 py-5 sm:px-6">
+            <h2 class="text-lg font-medium text-gray-900">
+                Hot Tub
+            </h2>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div data-tub-content>
+                {% with loading = true %}{% include "hot_tub.html" %}{% endwith %}
+            </div>
+            <p
+                data-tub-note
+                role="status"
+                class="mt-4 min-h-[1.25rem] text-sm text-gray-600"
+            ></p>
+        </div>
+    </div>
+
+    <!-- Thermostats section -->
+    <div
+        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
+    >
+        <div class="px-4 py-5 sm:px-6">
+            <h2 class="text-lg font-medium text-gray-900">
+                Thermostats
+            </h2>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div data-thermostats-content>
+                {% with loading = true %}{% include "thermostats.html" %}{% endwith %}
+            </div>
+            <p
+                data-thermostats-note
+                role="status"
+                class="mt-4 min-h-[1.25rem] text-sm text-gray-600"
+            ></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="dist/main.js?v={{ asset_version('main.js') }}"></script>
+{% endblock %}

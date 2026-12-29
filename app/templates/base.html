@@ -1,0 +1,31 @@
+<!doctype html>
+{# Always show the scrollbar, so the header stays put between short and long pages #}
+<html lang="en" class="overflow-y-scroll">
+    <head>
+        <title>{% block title %}Peak Conditions{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link href="dist/main.css?v={{ asset_version('main.css') }}" rel="stylesheet" />
+    </head>
+    <body class="bg-gray-50">
+        {% set focus = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" %}
+        <header class="bg-white shadow">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <a href="./" class="self-start sm:self-auto rounded text-2xl font-bold text-gray-900 hover:text-indigo-700 {{ focus }}">Peak Conditions</a>
+                <nav class="flex gap-1" aria-label="Pages">
+                    {% for href, label in [("./", "Today"), ("haus", "Haus"), ("ski", "Ski"), ("roads", "Roads")] %}
+                    <a
+                        href="{{ href }}"
+                        {% if page == label %}aria-current="page"{% endif %}
+                        class="flex-1 sm:flex-none px-3 sm:px-4 py-3 rounded-lg text-center text-sm font-medium {{ focus }} {{ 'bg-indigo-600 text-white' if page == label else 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}"
+                    >{{ label }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
+        </header>
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <h1 class="sr-only">{{ self.title() }}</h1>
+            {% block content %}{% endblock %}
+        </main>
+        {% block scripts %}{% endblock %}
+    </body>
+</html>

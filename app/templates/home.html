@@ -1,175 +1,93 @@
-<!doctype html>
-<html class="h-full">
-    <head>
-        <title>Peak Conditions</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link href="dist/main.css?v={{ asset_version('main.css') }}" rel="stylesheet" />
-    </head>
-    <body class="h-full bg-gray-50">
-        <div class="min-h-full">
-            <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-                <h1 class="text-3xl font-bold text-gray-900 mb-4">
-                    Peak Conditions
-                </h1>
-                <nav class="flex gap-2 mb-8" aria-label="Pages">
-                    {% for href, label in [("ski", "Ski"), ("roads", "Roads")] %}
-                    <a
-                        href="{{ href }}"
-                        class="px-5 py-3 rounded-lg shadow text-sm font-medium bg-white text-gray-900"
-                    >{{ label }}</a>
-                    {% endfor %}
-                </nav>
+{% extends "base.html" %}
+{% set page = "Today" %}
 
-                <div
-                    class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
-                >
-                    <!-- Today section -->
-                    <div
-                        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
-                    >
-                        <div class="px-4 py-5 sm:px-6">
-                            <h2 class="text-lg font-medium text-gray-900">
-                                Today
-                            </h2>
-                        </div>
-                        <div class="px-4 py-5 sm:p-6">
-                            <div
-                                data-html="today/content"
-                                class="text-gray-600 min-h-[12rem]"
-                            >
-                                <div class="animate-pulse">Loading...</div>
-                                <div class="content"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Controls section -->
-                    <div
-                        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
-                    >
-                        <div class="px-4 py-5 sm:px-6">
-                            <h2
-                                class="text-lg font-medium text-gray-900 capitalize"
-                            >
-                                Controls
-                            </h2>
-                        </div>
-                        <div class="px-4 py-5 sm:p-6">
-                            <div data-controls-target></div>
-                        </div>
-                    </div>
-
-                    <!-- Hot tub section -->
-                    <div
-                        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
-                    >
-                        <div class="px-4 py-5 sm:px-6">
-                            <h2 class="text-lg font-medium text-gray-900">
-                                Hot Tub
-                            </h2>
-                        </div>
-                        <div class="px-4 py-5 sm:p-6">
-                            <div data-tub-content>
-                                {% with loading = true %}{% include "hot_tub.html" %}{% endwith %}
-                            </div>
-                            <p
-                                data-tub-note
-                                role="status"
-                                class="mt-4 min-h-[1.25rem] text-sm text-gray-600"
-                            ></p>
-                        </div>
-                    </div>
-
-                    <!-- Thermostats section -->
-                    <div
-                        class="relative overflow-hidden break-inside-avoid bg-white rounded-lg shadow divide-y divide-gray-200"
-                    >
-                        <div class="px-4 py-5 sm:px-6">
-                            <h2 class="text-lg font-medium text-gray-900">
-                                Thermostats
-                            </h2>
-                        </div>
-                        <div class="px-4 py-5 sm:p-6">
-                            <div data-thermostats-content>
-                                {% with loading = true %}{% include "thermostats.html" %}{% endwith %}
-                            </div>
-                            <p
-                                data-thermostats-note
-                                role="status"
-                                class="mt-4 min-h-[1.25rem] text-sm text-gray-600"
-                            ></p>
-                        </div>
-                    </div>
-
-                    <!-- Weather section -->
-                    <div
-                        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
-                    >
-                        <div class="px-4 py-5 sm:px-6">
-                            <h2
-                                class="text-lg font-medium text-gray-900 capitalize"
-                            >
-                                Weather
-                            </h2>
-                        </div>
-                        <div class="px-4 py-5 sm:p-6">
-                            <div
-                                data-html="weather"
-                                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
-                            >
-                                <div class="animate-pulse">Loading...</div>
-                                <div class="content"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Events section -->
-                    <div
-                        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
-                    >
-                        <div class="px-4 py-5 sm:px-6">
-                            <h2
-                                class="text-lg font-medium text-gray-900 capitalize"
-                            >
-                                Events
-                            </h2>
-                        </div>
-                        <div class="px-4 py-5 sm:p-6">
-                            <div
-                                data-html="events"
-                                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
-                            >
-                                <div class="animate-pulse">Loading...</div>
-                                <div class="content"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Planets section -->
-                    <div
-                        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
-                    >
-                        <div class="px-4 py-5 sm:px-6">
-                            <h2
-                                class="text-lg font-medium text-gray-900 capitalize"
-                            >
-                                Planets
-                            </h2>
-                        </div>
-                        <div class="px-4 py-5 sm:p-6">
-                            <div
-                                data-html="planets"
-                                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
-                            >
-                                <div class="animate-pulse">Loading...</div>
-                                <div class="content"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+{% block content %}
+<div
+    class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
+>
+    <!-- Today section -->
+    <div
+        class="relative overflow-hidden bg-white rounded-lg shadow"
+    >
+        <div class="px-4 py-5 sm:p-6">
+            <div
+                data-html="today/content"
+                class="text-gray-600 min-h-[12rem]"
+            >
+                <div class="animate-pulse">Loading...</div>
+                <div class="content"></div>
             </div>
         </div>
+    </div>
 
-        <script src="dist/main.js?v={{ asset_version('main.js') }}"></script>
-    </body>
-</html>
+    <!-- Weather section -->
+    <div
+        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
+    >
+        <div class="px-4 py-5 sm:px-6">
+            <h2
+                class="text-lg font-medium text-gray-900 capitalize"
+            >
+                Weather
+            </h2>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div
+                data-html="weather"
+                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
+            >
+                <div class="animate-pulse">Loading...</div>
+                <div class="content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events section -->
+    <div
+        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
+    >
+        <div class="px-4 py-5 sm:px-6">
+            <h2
+                class="text-lg font-medium text-gray-900 capitalize"
+            >
+                Events
+            </h2>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div
+                data-html="events"
+                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
+            >
+                <div class="animate-pulse">Loading...</div>
+                <div class="content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Planets section -->
+    <div
+        class="relative overflow-hidden bg-white rounded-lg shadow divide-y divide-gray-200"
+    >
+        <div class="px-4 py-5 sm:px-6">
+            <h2
+                class="text-lg font-medium text-gray-900 capitalize"
+            >
+                Planets
+            </h2>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div
+                data-html="planets"
+                class="prose prose-sm max-w-none font-normal leading-relaxed text-gray-600 min-h-[12rem]"
+            >
+                <div class="animate-pulse">Loading...</div>
+                <div class="content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="dist/main.js?v={{ asset_version('main.js') }}"></script>
+{% endblock %}

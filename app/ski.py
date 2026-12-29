@@ -46,8 +46,6 @@ ROAD_TEXT_URL = "https://roads.dot.ca.gov/roadscell.php?roadnumber={road}"
 # ---------------------------------------------------------------- cameras
 
 ROAD_CAMERA_NAMES = [
-    "US-50 at Ski Run",
-    "US-50 at Hwy 89",
     "US-50 at Pioneer Trail",
     "US-50 at Meyers",
 ]
@@ -132,8 +130,8 @@ Rules:
 """
 
 ROADS_PROMPT = """
-Describe the drive from South Lake Tahoe to Kirkwood for the day named above: US 50 to Meyers,
-SR 89 over Luther Pass, then SR 88 over Carson Pass. Sound like a friend who drives it all the time.
+Describe the drive from Meyers to Kirkwood for the day named above: SR 89 over Luther Pass, then
+SR 88 over Carson Pass. Sound like a friend who drives it all the time.
 
 Write 2 to 4 plain sentences, 70 words at most, no Markdown and no emoji. Go through the route in
 order: Luther Pass, then Carson Pass, with the weather and the road to expect on each. Finish with
@@ -479,7 +477,7 @@ async def get_mountain_weather():
 
 
 # The drive in order. "signs" are the chain-control signs on each leg, by their
-# index in the Caltrans feed; US 50 has none between South Lake Tahoe and Meyers.
+# index in the Caltrans feed; US 50 has none around Meyers.
 # "places" give the approximate mile of names in the Caltrans text notices, in
 # the direction of "span", the part of the highway that the drive uses.
 ROUTE = [
@@ -487,7 +485,7 @@ ROUTE = [
         "where": "on US 50",
         "road": "50",
         "signs": [],
-        "span": (70.6, 81),
+        "span": (70.6, 71.5),  # Meyers to the Pioneer Trail roundabout
         "places": {
             r"Sacramento": 0,
             r"Placerville": 18,
@@ -583,7 +581,7 @@ MAX_CHAIN_FEED_AGE = timedelta(hours=2)
 
 # Areas that contain the route: (south, north, west, east)
 ROUTE_BOUNDS = {
-    "US-50": (38.84, 38.97, -120.03, -119.93),
+    "US-50": (38.84, 38.87, -120.03, -119.98),
     "SR-89": (38.77, 38.86, -120.03, -119.91),
     "SR-88": (38.68, 38.79, -120.09, -119.915),
 }

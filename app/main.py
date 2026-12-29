@@ -52,6 +52,11 @@ async def root(request: Request):
     return templates.TemplateResponse("home.html", {"request": request})
 
 
+@app.get("/haus", response_class=HTMLResponse)
+async def haus(request: Request):
+    return templates.TemplateResponse("haus.html", {"request": request})
+
+
 # @app.get("/kirkwood", response_class=HTMLResponse)
 # async def kirkwood(request: Request):
 #     return templates.TemplateResponse(

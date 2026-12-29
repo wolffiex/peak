@@ -25,9 +25,9 @@ TRAFFIC_CAMERAS = [
     },
     {
         "name": "US-50 at Pioneer Trail",
-        "url": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/pioneertrailed50eb1/pioneertrailed50eb1.jpg",
-        "stream": "https://wzmedia.dot.ca.gov/D3/50_Pioneer_Trail_ED50_EB_1.stream/playlist.m3u8",
-        "description": "Pioneer Trail roundabout",
+        "url": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/pioneertrailed50eb2/pioneertrailed50eb2.jpg",
+        "stream": "https://wzmedia.dot.ca.gov/D3/50_Pioneer_Trail_ED50_EB_2.stream/playlist.m3u8",
+        "description": "Pioneer Trail roundabout, looking west",
         "segment": "Sierra",
     },
     {
