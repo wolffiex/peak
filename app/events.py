@@ -6,6 +6,7 @@ from .api import call_anthropic_api, stream_anthropic_api
 from .event_sources import fetch_tahoe_com_events, fetch_visitlaketahoe_events
 from .prompts import get_standard_system_prompt
 from .cache import cached
+from .utils import today_key
 import asyncio
 
 # Events context prompts
@@ -101,7 +102,7 @@ def preprocess_events_data(intros, results):
     return awaitables
 
 
-@cached(1800)  # Cache for 30 minutes
+@cached(3 * 3600, key=today_key)
 async def get_events() -> str:
     """Get full events content as a string."""
     # Fetch and parse each source into a compact text list of events.

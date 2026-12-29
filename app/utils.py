@@ -106,6 +106,11 @@ def localize_time(time_obj):
         return pytz.utc.localize(time_obj).astimezone(LOCAL_TIMEZONE)
 
 
+def today_key():
+    """Cache key that starts a new entry each local day."""
+    return str(localize_time(datetime.now(timezone.utc)).date())
+
+
 def local_day_range(date_local):
     """
     Express a local calendar day as a skyfield time range.

@@ -17,6 +17,7 @@ from .utils import (
 from .api import call_anthropic_api
 from .prompts import get_standard_system_prompt
 from .cache import cached
+from .utils import today_key
 
 # Set the date range: from today to tomorrow (UTC)
 today = datetime.now(timezone.utc).date()
@@ -391,7 +392,7 @@ Here's some information about the position of the planets and moon.
 """
 
 
-@cached(600)  # Cache for 10 minutes
+@cached(3600, key=today_key)
 async def get_planet_summary():
     """Generate a planet viewing summary that can be cached"""
     print(get_prompt())

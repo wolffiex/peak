@@ -17,6 +17,7 @@ from skyfield.almanac import (
 )
 
 from .cache import cached
+from .utils import today_key
 from .utils import (
     EPH as eph,
     LOCATION as location,
@@ -109,7 +110,7 @@ def _format_time(utc_dt):
     return local.strftime("%-I:%M %p") if local else "—"
 
 
-@cached(1800)  # Cache for 30 minutes
+@cached(3 * 3600, key=today_key)
 def get_today_data():
     """Compute sun/moon events for today's local calendar day."""
     t_now = ts.now()

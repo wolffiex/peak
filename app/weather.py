@@ -17,6 +17,7 @@ from .http_client import fetch
 from .api import stream_anthropic_api, call_anthropic_api
 from .prompts import get_standard_system_prompt
 from .cache import cached
+from .utils import today_key
 
 router = APIRouter()
 
@@ -822,7 +823,7 @@ async def get_meyers_weather_forecast():
     return await fetch(noaa_url)
 
 
-@cached(600)  # Cache for 10 minutes
+@cached(3600, key=today_key)
 async def get_weather_summary():
     """
     Generate a weather forecast summary that can be cached
