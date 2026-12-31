@@ -11,6 +11,7 @@ HA_API_URL = f"http://{HA_HOST}:8123/api"
 HA_ACCESS_TOKEN = os.environ["HA_ACCESS_TOKEN"]
 CONTROLS = {
     "Tree lights": "switch.living_switch_2",
+    "Reading lamp": "switch.living_switch_1",
     "Candy cane lights": "switch.tahoe_media_extension_switch_1",
     "Snowflake lights": "switch.snowflake",
     "Icicle lights": "switch.front_porch_icicle_lights",
