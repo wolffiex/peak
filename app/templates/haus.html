@@ -3,6 +3,14 @@
 {% block title %}Haus{% endblock %}
 
 {% block content %}
+<div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <button
+        type="button"
+        data-movie-time
+        class="min-h-[44px] w-full sm:w-auto rounded-lg bg-indigo-600 px-6 text-sm font-medium text-white shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-40"
+    >Movie time</button>
+    <p data-movie-time-note role="status" class="text-sm text-gray-600"></p>
+</div>
 <div
     class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
 >

@@ -10,6 +10,7 @@ import traceback
 from app import ha
 from app import heat_tape
 from app import hot_tub
+from app import movie_time
 from app import thermostats
 from app import weather
 from app import roads
@@ -41,6 +42,7 @@ ha.install_routes(app, templates)
 heat_tape.install_routes(app, templates)
 hot_tub.install_routes(app, templates)
 thermostats.install_routes(app, templates)
+movie_time.install_routes(app)
 weather.install_routes(app, templates)
 roads.install_routes(app, templates)
 events.install_routes(app, templates)

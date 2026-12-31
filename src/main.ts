@@ -1,5 +1,6 @@
 import { initializeHeatTape } from "./heat_tape";
 import { initializeHotTub } from "./hot_tub";
+import { initializeMovieTime } from "./movie_time";
 import { initializeThermostats } from "./thermostats";
 
 interface StreamBlock extends HTMLElement {
@@ -131,6 +132,21 @@ const thermostatsTarget = document.querySelector<HTMLElement>(
 const thermostatsNote = document.querySelector<HTMLElement>(
   "[data-thermostats-note]",
 );
+let refreshThermostats = () => {};
 if (thermostatsTarget && thermostatsNote) {
-  initializeThermostats(thermostatsTarget, thermostatsNote);
+  refreshThermostats = initializeThermostats(
+    thermostatsTarget,
+    thermostatsNote,
+  );
+}
+
+// Initialize the movie time button
+const movieButton =
+  document.querySelector<HTMLButtonElement>("[data-movie-time]");
+const movieNote = document.querySelector<HTMLElement>("[data-movie-time-note]");
+if (movieButton && movieNote) {
+  initializeMovieTime(movieButton, movieNote, () => {
+    if (controlsTarget) injectControls(controlsTarget);
+    refreshThermostats();
+  });
 }

@@ -40,7 +40,7 @@ const same = (a: unknown, b: unknown) =>
 export function initializeThermostats(
   card: HTMLElement,
   note: HTMLElement,
-): void {
+): () => void {
   const offlineHtml = card.innerHTML;
   const thermostats = new Map<string, Thermostat>();
   let error = "";
@@ -348,4 +348,5 @@ export function initializeThermostats(
   });
 
   void refresh();
+  return () => void refresh();
 }
